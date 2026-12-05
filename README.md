@@ -43,7 +43,7 @@ Full tables: [`results/main_k4/SUMMARY.md`](results/main_k4/SUMMARY.md), [`resul
 git clone <this repo> && cd learned-measurement-entanglement
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt                          # CPU is enough for the smoke test; install a CUDA torch for real runs
-python run.py smoke                                      # builds the datasets, then a 2-epoch end-to-end run (a few minutes on CPU)
+python run.py smoke                                      # builds the datasets, then a tiny end-to-end run (~2 min on CPU; accuracy ~50-60% is expected, it only checks the pipeline)
 python run.py main --workers 4                           # the main k=4 experiment (about 3 h on one T4 GPU)
 ```
 
