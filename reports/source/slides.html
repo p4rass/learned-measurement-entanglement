@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learning the Measurement for Entanglement Detection</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  :root { --ink:#16202c; --ink2:#55606e; --navy:#1f3a5f; --blue:#257de0; --orange:#f47230; --green:#2f9e57; --line:#d9dee5; --soft:#f4f6f9; --osoft:#fde9dc; --bsoft:#e6f0fc; --gsoft:#e2f3e8; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:#fff; color:var(--ink); font-family:"Segoe UI", Calibri, Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width:13.333in; height:7.5in; padding:0.5in 0.65in 0.45in; position:relative; page-break-after:always; overflow:hidden; display:flex; flex-direction:column; }
+  .slide:last-child { page-break-after:auto; }
+  .kicker { font-size:13pt; letter-spacing:0.08em; text-transform:uppercase; color:var(--orange); font-weight:700; margin-bottom:4px; }
+  h1 { font-size:30pt; margin:0 0 6px; color:var(--navy); font-weight:700; line-height:1.12; }
+  .take { font-size:18.5pt; color:var(--ink2); margin:0 0 18px; line-height:1.3; }
+  .take b { color:var(--ink); }
+  .body { flex:1; display:flex; gap:0.4in; min-height:0; }
+  .col { flex:1; min-width:0; }
+  .col.w55 { flex:1.25; }
+  ul { margin:0; padding-left:1.1em; }
+  li { font-size:17.5pt; line-height:1.4; margin-bottom:10px; }
+  li li { font-size:14pt; margin-bottom:3px; }
+  p { font-size:17pt; line-height:1.4; margin:0 0 10px; }
+  .small { font-size:12.5pt; color:var(--ink2); }
+  .foot { position:absolute; left:0.65in; right:0.65in; bottom:0.18in; display:flex; justify-content:space-between; font-size:10pt; color:#8a939f; }
+  img { max-width:100%; max-height:100%; display:block; margin:0 auto; }
+  .imgbox { display:flex; align-items:center; justify-content:center; height:100%; }
+  .card { background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin-bottom:16px; }
+  .card.o { background:var(--osoft); border-color:#f6c3a5; }
+  .card.b { background:var(--bsoft); border-color:#b8d3f5; }
+  .card.g { background:var(--gsoft); border-color:#b5dcc3; }
+  .card h3 { margin:0 0 6px; font-size:17.5pt; color:var(--navy); }
+  .card p, .card li { font-size:16pt; margin-bottom:5px; }
+  .eq { font-family:"Cambria Math", "Cambria", serif; font-size:17pt; background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:8px 0 12px; text-align:center; }
+  table { border-collapse:collapse; width:100%; font-size:15pt; }
+  th { background:var(--navy); color:#fff; text-align:left; padding:7px 10px; font-weight:600; }
+  td { padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr.hl td { background:var(--osoft); font-weight:700; }
+  .flow { display:flex; align-items:stretch; gap:10px; margin:6px 0 16px; }
+  .box { flex:1; border-radius:10px; padding:12px 10px; text-align:center; font-size:14pt; line-height:1.3; border:1.5px solid #a9b1bc; background:var(--soft); display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .box.o { background:var(--osoft); border-color:var(--orange); font-weight:600; }
+  .box.g { background:var(--gsoft); border-color:var(--green); font-weight:600; }
+  .arr { align-self:center; font-size:22pt; color:#8a939f; }
+  .big { font-size:44pt; font-weight:800; color:var(--navy); line-height:1; }
+  .pill { display:inline-block; padding:2px 10px; border-radius:20px; font-size:12pt; font-weight:700; }
+  .pill.o { background:var(--orange); color:#fff; } .pill.b { background:var(--blue); color:#fff; } .pill.n { background:#8a939f; color:#fff; }
+  .title-slide { justify-content:center; background:linear-gradient(135deg,#1f3a5f 0%, #2b5486 100%); color:#fff; }
+  .title-slide h1 { color:#fff; font-size:40pt; }
+  .title-slide .take { color:#d7e3f2; font-size:20pt; }
+  .title-slide .meta { font-size:15pt; color:#eaf1fa; line-height:1.6; margin-top:28px; }
+  .title-slide .foot { color:#b9c9de; }
+  .tag { color:var(--orange); font-weight:700; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide title-slide">
+  <div class="kicker" style="color:#ffb18a">BITS Pilani · Study Oriented Project · Final presentation</div>
+  <h1>Learning the Measurement for<br>Entanglement Detection</h1>
+  <p class="take">From learned linear combinations to trainable measurement settings,<br>tested under realistic IBM quantum-device noise</p>
+  <div class="meta">Paras Mishra<br>M.Sc. (Hons.) Mathematics + B.E. Mathematics and Computing<br>December 2026 · code: github.com/p4rass/learned-measurement-entanglement</div>
+  <div class="foot"><span></span><span>1</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="kicker">The problem</div>
+  <h1>Is this two-qubit state entangled?</h1>
+  <p class="take">The classifier never sees the state. It only sees <b>noisy counts</b> from the measurements we choose.</p>
+  <div class="flow">
+    <div class="box">unknown state ρ<br><span class="small">4×4 matrix</span></div><div class="arr">→</div>
+    <div class="box o">k measurement settings<br><span class="small">how each copy is measured</span></div><div class="arr">→</div>
+    <div class="box">N copies per setting<br><span class="small">outcome 00 / 01 / 10 / 11</span></div><div class="arr">→</div>
+    <div class="box">counts: k × 4 numbers<br><span class="small">shot noise + device errors</span></div><div class="arr">→</div>
+    <div class="box g">classifier<br><span class="small">entangled or not</span></div>
+  </div>
+  <div class="body">
+    <div class="col"><ul>
+      <li><b>Label is exact:</b> PPT test (partial transpose has a negative eigenvalue ⇔ entangled, for 2 qubits). So this is clean supervised learning.</li>
+      <li><b>The cost is the measurement:</b> full reconstruction needs 9 settings × many copies. Each setting is a separate experiment on the device.</li>
+    </ul></div>
+    <div class="col"><div class="card b"><h3>The ML question</h3><p>Can learning reduce what we must measure, or choose <b>better</b> measurements than a human expert?</p></div></div>
+  </div>
+  <div class="foot"><span>Learning the measurement for entanglement detection</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="kicker">Roadmap</div>
+  <h1>Two parts, one idea</h1>
+  <p class="take">Part I learns <b>what to compute</b> from measurements. Part II learns <b>what to measure</b>.</p>
+  <div class="body">
+    <div class="col"><div class="card g"><h3>Part I · before mid-sem</h3><ul>
+      <li>Reproduce Yosefpor et al. 2020: learn a few <b>linear combinations (LCs)</b> of the 15 Pauli values</li>
+      <li>Extend to 3 qubits</li><li>Train on noisy IBM circuit data</li><li>Measure each LC directly with one circuit</li></ul></div></div>
+    <div class="col"><div class="card"><h3>The bridge</h3><p>Each LC <b>is</b> one measurement setting plus a fixed scoring of its 4 outcomes.</p><p>→ learning the setting itself is a <b>superset</b> of the LC method.</p>
+      <p class="small">Ma et al. (2021/2024) name “ML search for optimal measurement settings” as future work.</p></div></div>
+    <div class="col"><div class="card o"><h3>Part II · main</h3><ul>
+      <li>Trainable measurement layer + classifier, end to end</li><li>Differentiable simulator: shot noise + real IBM noise</li>
+      <li>Fair test vs the best fixed design, rule fixed in advance</li></ul></div></div>
+  </div>
+  <div class="foot"><span>Learning the measurement for entanglement detection</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="kicker">Part I · method and results</div>
+  <h1>Learned linear combinations (Yosefpor et al. 2020)</h1>
+  <p class="take">15 Pauli values → <b>m linear nodes</b> (no bias) → deep MLP. Each node Σ cᵢ⟨Pᵢ⟩ = ⟨O⟩ is one measurable observable.</p>
+  <div class="body">
+    <div class="col"><ul>
+      <li><b>No bias</b> in the bottleneck: keeps each node an expectation value, not affine.</li>
+      <li><b>Rows renormalised</b> every step: O is defined only up to scale.</li>
+      <li>10⁶ states, 5 seeds, NAdam; classifier m-1024-1024-512-256-128-1.</li>
+      <li><b>2 qubits:</b> 76.5% at m = 3, 98.5% at m = 15 (paper: ~80%, ~99%) ✓</li>
+      <li><b>3 qubits:</b> 87.0% from 3 of 63 values, but partly an easier dataset (3–6× fewer weakly entangled states).</li>
+      <li>Learned observables come out <b>sparse and nearly local</b>, with no penalty.</li>
+    </ul></div>
+    <div class="col w55"><div class="imgbox"><img src="figs/fig_part1_lc.png"></div></div>
+  </div>
+  <div class="foot"><span>Learning the measurement for entanglement detection</span><span>4</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="kicker">Part I · noise and hardware</div>
+  <h1>With noise, few LCs fail; each LC needs its own circuit</h1>
+  <p class="take">Two findings that pushed us towards learning the measurement itself.</p>
+  <div class="body">
+    <div class="col"><div class="card"><h3>Training on noisy device data</h3><ul>
+      <li>Qiskit Aer, IBM Sherbrooke calibration, 1,024 shots/setting, 3 seeds</li>
+      <li>m = 15: 91.6% → <b>92.4%</b></li>
+      <li>m = 3: accuracy 69.8%, but <b>entangled recall falls 73.9% → 54.4%</b></li>
+      <li>Three combinations lose most of their value under noise</li></ul></div></div>
+    <div class="col"><div class="card"><h3>Measuring an LC directly</h3><ul>
+      <li>A = Σ cᵢPᵢ is Hermitian → diagonalise A = VDV†</li>
+      <li>Rotate by U = V†, read 00/01/10/11, weight by eigenvalues → ⟨A⟩ exactly</li>
+      <li>Compiles to <b>2 two-qubit gates</b> per setting</li>
+      <li>3 settings instead of 9: <b>9,216 → 3,072 shots</b></li></ul></div></div>
+  </div>
+  <div class="foot"><span>Learning the measurement for entanglement detection</span><span>5</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="kicker">The bridge</div>
+  <h1>An LC is a measurement setting, so learn the setting</h1>
+  <p class="take">Learned settings + a classifier reading all 4 frequencies <b>contain</b> every LC design as a special case.</p>
+  <div style="height:3.2in"><div class="imgbox"><img src="figs/fig_superset.png"></div></div>
+  <ul style="margin-top:10px">
+    <li>LC method = fixed basis + fixed linear scoring of the 4 outcomes. Learned measurement = any basis + learned non-linear reading.</li>
+    <li>Any 2-qubit basis needs ≤ 2 CNOTs. Main runs use cheaper settings (0 or 1 CNOT), which include the textbook MUB design.</li>
+  </ul>
+  <div class="foot"><span>Learning the measurement for entanglement detection</span><span>6</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="kicker">Part II · architecture</div>
+  <h1>One training step</h1>
+  <p class="take">Two groups of parameters, <span class="tag">settings θ</span> and <span style="color:var(--green);font-weight:700">classifier w</span>, trained by <b>one loss</b>.</p>
+  <div style="height:3.45in"><div class="imgbox"><img src="figs/fig_architecture.png"></div></div>
+  <div class="body" style="margin-top:8px">
+    <div class="col"><p><b>θ:</b> 4–48 angles (k settings × Euler angles). Local setting = turn each qubit; gated = turn, CNOT, turn.</p></div>
+    <div class="col"><p><b>w:</b> MLP 4 × 512 SiLU (~0.8 M weights). Input = 4k frequencies + log₁₀N (+ optional state-estimate features).</p></div>
+  </div>
+  <div class="foot"><span>Learning the measurement for entanglement detection</span><span>7</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="kicker">Part II · inside the simulator</div>
+  <h1>A differentiable model of a noisy IBM device</h1>
+  <p class="take">Every step from angles to probabilities is smooth maths, so <b>gradients reach the angles</b> like any network layer.</p>
+  <div class="body">
+    <div class="col"><div class="card o"><h3>1 · Circuit (trained)</h3><p>U(θ) = (Rz·Ry·Rz)⊗(Rz·Ry·Rz) [· CNOT · second layer]</p><p>ρ → UρU†, then p = diag(UρU†): 4 outcome probabilities.</p></div>
+      <div class="card"><h3>2 · Gate noise (fixed, from calibration)</h3><p>Depolarising after each 1-qubit layer (prob. 3ε₁) and after the CNOT (4ε₂/3). Mixing with the identity is linear in ρ → differentiable.</p></div></div>
+    <div class="col"><div class="card"><h3>3 · Readout errors (fixed)</h3><p>Per-qubit confusion matrix [[1−e01, e10], [e01, 1−e10]] applied to p. Linear → differentiable.</p></div>
+      <div class="card"><h3>4 · Precision</h3><p>float64 everywhere: the label depends on an eigenvalue near 0; float32 turned exactly separable states “entangled” (0 → −10⁻⁸).</p></div>
+      <div class="card b"><h3>Checked against Qiskit Aer</h3><p>Outcome probabilities agree within 0.003–0.018 for the same noise model.</p></div></div>
+  </div>
+  <div class="foot"><span>Learning the measurement for entanglement detection</span><span>8</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="kicker">Part II · the key trick</div>
+  <h1>Why we add noise to the circuit output during training</h1>
+  <p class="take">Real data are <b>random integer counts</b>. Sampling integers has <b>no gradient</b>, so the angles could not learn.</p>
+  <div class="body">
+    <div class="col w55">
+      <p><b>Reparameterisation:</b> write the noisy frequencies as a smooth function of p plus independent noise ε:</p>
+      <div class="eq">f = p + ( √p ⊙ ε − p · Σₘ √pₘ εₘ ) / √N ,   ε ~ 𝒩(0, I)</div>
+      <ul>
+        <li>Same <b>mean and covariance</b> as Multinomial(N, p)/N; frequencies still sum to 1.</li>
+        <li>∂f/∂p exists → loss gradient flows f → p → circuit → θ.</li>
+        <li>It is not an error in the model: it teaches both θ and w what <b>finite data</b> look like.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <div class="card"><h3>Below 1,000 copies</h3><p>Gaussian is wrong (can go negative). Forward pass uses <b>true multinomial counts</b>, backward pass the Gaussian gradient (straight-through estimator).</p></div>
+      <div class="card b"><h3>At test time</h3><p>Always <b>true multinomial sampling</b>: numbers are what a lab would see.</p></div>
+      <div class="card"><h3>Random N per batch</h3><p>N log-uniform in 10 … 100,000; one network for every budget.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Learning the measurement for entanglement detection</span><span>9</span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="kicker">Part II · training recipe</div>
+  <h1>Design choices, and why</h1>
+  <p class="take">Joint training of ~20 angles and 800,000 weights is unstable unless handled carefully.</p>
+  <table>
+    <tr><th style="width:42%">Choice</th><th>Reason</th></tr>
+    <tr><td>5 warm-up epochs: classifier only</td><td>angles otherwise chase a half-trained network into bad designs</td></tr>
+    <tr><td>Angles updated every 4 steps, own Adam (lr 10⁻³)</td><td>slow, stable movement of the measurement</td></tr>
+    <tr><td>Start from MUB subsets (and random)</td><td>random starts were 1–3 pt worse and seed-dependent</td></tr>
+    <tr><td>Freeze θ, retrain classifier from scratch (60 epochs)</td><td>removes co-adaptation; <b>same classifier budget for every design</b></td></tr>
+    <tr><td>Random device snapshot + random N per batch</td><td>cannot overfit one device or one copy budget</td></tr>
+    <tr><td>Input (f − 0.25)·4 and log₁₀N</td><td>an earlier √N scaling exploded inputs and stalled at 78% (fix: +12 pt)</td></tr>
+    <tr><td>Hybrid features: PT eigenvalues of a ridge state estimate</td><td>gives the MLP the exact test's signal; ridge avoids gradient blow-up</td></tr>
+  </table>
+  <div class="foot"><span>Learning the measurement for entanglement detection</span><span>10</span></div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="kicker">Part II · data</div>
+  <h1>States, labels and a library of real device noise</h1>
+  <p class="take">Built so the model cannot cheat, and is tested on <b>unseen generators</b> and <b>future devices</b>.</p>
+  <div class="body">
+    <div class="col"><table>
+      <tr><th>Split</th><th>Generators</th><th>Size</th></tr>
+      <tr><td>train / val</td><td>4 random-state generators</td><td>174k / 18k</td></tr>
+      <tr><td>test_id</td><td>same 4, fresh</td><td>23k</td></tr>
+      <tr><td>test_ood</td><td>2 unseen generators</td><td>25k</td></tr>
+      <tr><td>test_hard</td><td>near the boundary (unseen)</td><td>20k</td></tr>
+    </table>
+    <ul style="margin-top:12px"><li>Classes 50/50 <b>and matched in 12 purity bins</b>: purity-only cheat gets 60% / 52%.</li><li>Exact PPT labels.</li></ul></div>
+    <div class="col"><div class="card o"><h3>Noise library</h3><ul>
+      <li><b>4,283 snapshots</b> (device, qubit pair) from <b>67 IBM devices</b> (Qiskit fake backends)</li>
+      <li>readout e01, e10 per qubit · 1-qubit error · 2-qubit gate error</li>
+      <li><b>Split by date:</b> train 2020–2025 · val 4 named 2025 devices · test 8 newest 2026 devices</li>
+      <li>“Train on the past, test on the future”: new hardware and drift</li></ul></div></div>
+  </div>
+  <div class="foot"><span>Learning the measurement for entanglement detection</span><span>11</span></div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="kicker">Part II · fair comparison</div>
+  <h1>What learning must beat, and the rule we fixed first</h1>
+  <p class="take">A gain only counts against the <b>best fixed design</b>, with the same classifier and the same copies.</p>
+  <div class="body">
+    <div class="col"><div class="card b"><h3>MUB-5: the textbook design</h3><ul>
+      <li>5 settings, each measures 3 commuting Paulis at once (e.g. XI, IX, XX)</li>
+      <li>Together: all 15 Pauli values exactly once</li>
+      <li>3 local + 2 with one CNOT = <b>2 CNOTs total</b></li>
+      <li>Best fixed design at k = 4, 3, 2: best MUB subset (brute force)</li></ul></div>
+      <p class="small">Also: 9 local settings, Pauli subsets, random settings, tomography + PPT with tuned cutoff.</p></div>
+    <div class="col"><div class="card o"><h3>Success rule (pre-registered)</h3><ul>
+      <li>k = 4 settings, <b>40,000 copies</b> total, test on 2026 devices</li>
+      <li>≥ 10 runs per arm · 95% CI of learned − best fixed</li>
+      <li>CI above 0 → gain · above 1 → clear gain</li>
+      <li>CI inside ±0.5 pt → <b>“no real difference”</b> (also a result)</li></ul></div></div>
+  </div>
+  <div class="foot"><span>Learning the measurement for entanglement detection</span><span>12</span></div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <div class="kicker">Results · noiseless steps</div>
+  <h1>Learning rediscovers designs we already know</h1>
+  <p class="take">Local directions tie Pauli subsets; CNOT settings help, but converge to the textbook MUB design.</p>
+  <div class="body">
+    <div class="col w55"><div class="imgbox"><img src="figs/fig_noiseless_k.png"></div></div>
+    <div class="col"><ul>
+      <li>Learned <b>local</b> directions = best Pauli subset at every k (≤ 0.5 pt).</li>
+      <li><b>1 CNOT</b> per setting: k = 6 reaches 90.2%, equal to all 9 local settings.</li>
+      <li>But the learned 6 settings had <b>rediscovered MUB-5</b> (noise amplification 79 vs 76).</li>
+      <li>Started <b>at MUB-5</b>, learning finds nothing better: <b>96.7% vs 96.8%</b>.</li>
+    </ul></div>
+  </div>
+  <div class="foot"><span>Learning the measurement for entanglement detection</span><span>13</span></div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <div class="kicker">Results · the classifier</div>
+  <h1>Network vs the exact test: an honest baseline matters</h1>
+  <p class="take">The MLP wins at low copies, but a <b>tuned cutoff</b> and simple features recover most of the gap.</p>
+  <div class="body">
+    <div class="col w55"><div class="imgbox"><img src="figs/fig_classifiers.png"></div></div>
+    <div class="col"><ul>
+      <li>Standard tomography + PPT (cutoff 0) is a <b>weak baseline</b>: noise pushes separable states below 0.</li>
+      <li>At N = 100: MLP 74.0% vs tomography 60.5% (test_id).</li>
+      <li>Hybrid MLP is best: 97.3% id, 92.9% hard at N = 10⁵.</li>
+      <li>…only <b>0.2–2 pt</b> above logistic regression on 4 eigenvalue features.</li>
+    </ul></div>
+  </div>
+  <div class="foot"><span>Learning the measurement for entanglement detection</span><span>14</span></div>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <div class="kicker">Results · main test under realistic noise</div>
+  <h1>k = 4, 40,000 copies, 2026 IBM devices</h1>
+  <p class="take">Learned − best fixed = <b>−0.12 pt, 95% CI [−0.23, −0.02]</b> → “no real difference”.</p>
+  <table>
+    <tr><th>Design</th><th>Runs</th><th>test_id</th><th>test_ood</th><th>test_hard</th></tr>
+    <tr><td><span class="pill b">fixed</span> MUB-4, keeps both gated settings (2 CNOT)</td><td>10</td><td>74.7 ± 0.1</td><td>85.3 ± 0.2</td><td>64.5 ± 0.4</td></tr>
+    <tr><td><span class="pill o">learned</span> started from it</td><td>10</td><td>74.6 ± 0.1</td><td>85.3 ± 0.3</td><td>64.8 ± 0.7</td></tr>
+    <tr><td><span class="pill b">fixed</span> MUB-4 dropping a gated setting (1 CNOT)</td><td>4</td><td>70.4</td><td>79.6</td><td>62.0</td></tr>
+    <tr><td><span class="pill n">fixed</span> random settings</td><td>2</td><td>69.3 ± 2.0</td><td>79.8</td><td>61.5</td></tr>
+    <tr><td><span class="pill o">learned</span> from random starts</td><td>4</td><td>74.0 ± 0.3</td><td>84.4</td><td>64.8</td></tr>
+    <tr class="hl"><td>difference, learned − best fixed [95% CI]</td><td></td><td>−0.12 [−0.23, −0.02]</td><td>+0.06 [−0.19, 0.31]</td><td>+0.29 [−0.29, 0.87]</td></tr>
+  </table>
+  <p style="margin-top:14px">Learning <b>is</b> a good optimiser (random 69.3% → 74.0%), but it stops at the MUB level. Which settings are kept matters (+4 pt); tuning their angles does not.</p>
+  <div class="foot"><span>Learning the measurement for entanglement detection</span><span>15</span></div>
+</section>
+
+<!-- 16 -->
+<section class="slide">
+  <div class="kicker">Results · every other setting we tried</div>
+  <h1>Device-specific noise, fewer settings: same answer</h1>
+  <p class="take">Every confidence interval lies inside the ±0.5-point band.</p>
+  <div class="body">
+    <div class="col w55"><div class="imgbox"><img src="figs/fig_main_result.png"></div></div>
+    <div class="col"><ul>
+      <li><b>One known device</b> (uneven readout 17% vs 1.3%; 5.9% gate error; typical): no gain.</li>
+      <li>Knowing the device gives +2 pt, but the <b>fixed</b> design gets it too: it comes from the classifier.</li>
+      <li><b>k = 3, k = 2</b> (no textbook answer): −0.17 and −0.03 pt.</li>
+      <li>Angles started at MUB move ~0.1–0.3 rad, accuracy unchanged: a flat optimum.</li>
+    </ul></div>
+  </div>
+  <div class="foot"><span>Learning the measurement for entanglement detection</span><span>16</span></div>
+</section>
+
+<!-- 17 -->
+<section class="slide">
+  <div class="kicker">Error analysis</div>
+  <h1>Where and why the classifier fails</h1>
+  <p class="take">The limit is physics: weakly entangled states look separable after noise.</p>
+  <div class="body">
+    <div class="col"><ul>
+      <li><b>False negatives dominate:</b> FN 0.34 vs FP 0.16 at k = 4, fixed and learned alike.</li>
+      <li><b>Near-boundary states:</b> test_hard only ~65% at k = 4; unseen generators are <i>easier</i> (85%), their states sit further from the boundary.</li>
+      <li><b>Noise cost:</b> best k = 4 design 79.4% noiseless → 74.4% with 2026 device noise.</li>
+    </ul></div>
+    <div class="col"><ul>
+      <li><b>Shot noise &gt; gate noise</b> at 10⁴ copies/setting: the 1-CNOT design stays 3.5 pt worse even at 5.9% gate error.</li>
+      <li><b>Seeds:</b> spread ≤ 0.2 pt from MUB starts, 1–3 pt from random starts; single runs mislead.</li>
+      <li><b>Artefacts caught:</b> a +1.7 pt “gain” came from unequal classifier training; an earlier one from 80 vs 40 epochs.</li>
+      <li><b>Part I:</b> recall at precision 1 hinges on one outlier among 75,000 states.</li>
+    </ul></div>
+  </div>
+  <div class="foot"><span>Learning the measurement for entanglement detection</span><span>17</span></div>
+</section>
+
+<!-- 18 -->
+<section class="slide">
+  <div class="kicker">Conclusion</div>
+  <h1>Learned measurement = best fixed design</h1>
+  <p class="take">Consistent across k = 2, 3, 4, general and device-specific noise, noiseless and noisy.</p>
+  <div class="body">
+    <div class="col"><div class="card o"><h3>What we showed</h3><ul>
+      <li>LC learning (Part I) is a special case of learning the measurement (Part II).</li>
+      <li>End-to-end learning through a realistic, differentiable device model works as an optimiser…</li>
+      <li>…but only reaches what experiment design already knew (MUB subsets).</li>
+      <li>A careful negative benchmark with a pre-set success rule.</li></ul></div></div>
+    <div class="col"><div class="card b"><h3>What it means</h3><ul>
+      <li>For 2-qubit entanglement detection the <b>ML side is saturated</b>: only minor tuning gains remain.</li>
+      <li>Further progress needs <b>physics / hardware</b>: adaptive measurement, error mitigation, larger systems.</li></ul></div></div>
+  </div>
+  <div class="foot"><span>Learning the measurement for entanglement detection</span><span>18</span></div>
+</section>
+
+<!-- 19 -->
+<section class="slide">
+  <div class="kicker">Work update</div>
+  <h1>Done, remaining, and where the code is</h1>
+  <p class="take">Everything is reproducible with one command.</p>
+  <div class="body">
+    <div class="col"><div class="card g"><h3>Completed</h3><ul>
+      <li>Part I: reproduction, 3-qubit extension, noisy training, direct LC circuits</li>
+      <li>Part II: dataset, differentiable simulator, noise library, hybrid classifier, all baselines</li>
+      <li>~100 runs on Kaggle: noiseless steps, gate sweep, pilot, main k = 4, device-specific, k = 2, 3</li></ul></div></div>
+    <div class="col"><div class="card"><h3>Remaining</h3><ul>
+      <li>Small check on a real IBM device (free plan)</li>
+      <li>Calibration / abstention (“not sure” near the boundary)</li>
+      <li>Optional: adaptive two-round measurement; paper write-up</li></ul></div>
+      <div class="card b"><h3>Code</h3><p style="font-family:Consolas,monospace;font-size:13pt">github.com/p4rass/learned-measurement-entanglement<br>python run.py smoke · python run.py main --workers 4</p></div></div>
+  </div>
+  <div class="foot"><span>Learning the measurement for entanglement detection</span><span>19</span></div>
+</section>
+
+</body>
+</html>

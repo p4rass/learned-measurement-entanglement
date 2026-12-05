@@ -8,6 +8,8 @@ Code and results for the second (main) part of a BITS Pilani study-oriented proj
 
 ---
 
+**Final report, IEEE paper and slides:** see [`reports/`](reports/).
+
 ## 1. How this extends the linear-combination approach
 
 Part 1 of the project reproduced Yosefpor et al. (2020). There, a network learns a few **linear combinations (LCs) of the 15 Pauli expectation values**. Each LC is the expectation of one observable `O = Σ c_i P_i`. To measure it directly you rotate the qubits into the eigenbasis of `O` (2 CNOTs) and read them out (see the Part 1 report "Direct LC measurement").
