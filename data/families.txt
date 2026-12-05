@@ -1,0 +1,6 @@
+0 hs_full
+1 low_rank
+2 noisy_bell
+3 product_mix
+4 bures
+5 pure_plus_noise

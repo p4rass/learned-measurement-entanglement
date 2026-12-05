@@ -1,0 +1,268 @@
+{
+ "ksmall_fixed/mubsub_14/fixed/seed=0/N=100/test_id": {
+  "acc": 0.6030707493675304,
+  "fp": 0.2908488179359679,
+  "fn": 0.5030096833289714
+ },
+ "ksmall_fixed/mubsub_14/fixed/seed=0/N=1000/test_id": {
+  "acc": 0.6385762889295996,
+  "fp": 0.23013172816889121,
+  "fn": 0.4927156939719096
+ },
+ "ksmall_fixed/mubsub_14/fixed/seed=0/N=10000/test_id": {
+  "acc": 0.6459914507546017,
+  "fp": 0.22428683590683068,
+  "fn": 0.4837302625839658
+ },
+ "ksmall_fixed/mubsub_14/fixed/seed=0/N=20000/test_id": {
+  "acc": 0.6469946785309256,
+  "fp": 0.2253336822821251,
+  "fn": 0.4806769606560237
+ },
+ "ksmall_fixed/mubsub_14/fixed/seed=0/B=40000/test_id": {
+  "acc": 0.6469946785309256,
+  "fp": 0.2253336822821251,
+  "fn": 0.4806769606560237
+ },
+ "ksmall_fixed/mubsub_14/fixed/seed=0/N=100/test_ood": {
+  "acc": 0.688,
+  "fp": 0.26864,
+  "fn": 0.35536
+ },
+ "ksmall_fixed/mubsub_14/fixed/seed=0/N=1000/test_ood": {
+  "acc": 0.73832,
+  "fp": 0.2008,
+  "fn": 0.32256
+ },
+ "ksmall_fixed/mubsub_14/fixed/seed=0/N=10000/test_ood": {
+  "acc": 0.74544,
+  "fp": 0.1988,
+  "fn": 0.31032
+ },
+ "ksmall_fixed/mubsub_14/fixed/seed=0/N=20000/test_ood": {
+  "acc": 0.74568,
+  "fp": 0.19776,
+  "fn": 0.31088
+ },
+ "ksmall_fixed/mubsub_14/fixed/seed=0/B=40000/test_ood": {
+  "acc": 0.74568,
+  "fp": 0.19776,
+  "fn": 0.31088
+ },
+ "ksmall_fixed/mubsub_14/fixed/seed=0/N=100/test_hard": {
+  "acc": 0.5963,
+  "fp": 0.1812,
+  "fn": 0.6262
+ },
+ "ksmall_fixed/mubsub_14/fixed/seed=0/N=1000/test_hard": {
+  "acc": 0.6105,
+  "fp": 0.1502,
+  "fn": 0.6288
+ },
+ "ksmall_fixed/mubsub_14/fixed/seed=0/N=10000/test_hard": {
+  "acc": 0.61065,
+  "fp": 0.1564,
+  "fn": 0.6223
+ },
+ "ksmall_fixed/mubsub_14/fixed/seed=0/N=20000/test_hard": {
+  "acc": 0.61255,
+  "fp": 0.1574,
+  "fn": 0.6175
+ },
+ "ksmall_fixed/mubsub_14/fixed/seed=0/B=40000/test_hard": {
+  "acc": 0.61255,
+  "fp": 0.1574,
+  "fn": 0.6175
+ },
+ "ksmall_fixed/mubsub_14/fixed/seed=0/val": 0.6305058874836459,
+ "ksmall_fixed/mubsub_14/fixed/seed=0/t_fit": 881.9589929580688,
+ "ksmall_fixed/mubsub_14/fixed/seed=0/epochs": 40,
+ "ksmall_fixed/mubsub_14/fixed/seed=0/moved": 0.0,
+ "ksmall_fixed/mubsub_14/fixed/seed=0/params": [
+  [
+   [
+    [
+     [
+      2.8732819125531144,
+      1.5707963267920488,
+      -1.570796326780368
+     ],
+     [
+      -2.707855701239424,
+      1.5707963267941132,
+      1.5707963267873366
+     ]
+    ]
+   ]
+  ],
+  [
+   [
+    [
+     [
+      0.5395959227930422,
+      1.5707963268352312,
+      1.6841636833934857e-11
+     ],
+     [
+      -1.2379928808711667,
+      5.3934955847032416e-11,
+      -0.3328034459159112
+     ]
+    ],
+    [
+     [
+      -3.097878916094805,
+      1.5707963268384726,
+      -0.5395959228140675
+     ],
+     [
+      3.1191348140295094,
+      -7.1938915196713e-11,
+      0.7144637314136778
+     ]
+    ]
+   ]
+  ]
+ ],
+ "ksmall_fixed/mubsub_14/fixed/seed=0/done": true,
+ "ksmall_fixed/mubsub_024/fixed/seed=0/N=100/test_id": {
+  "acc": 0.6238332024775364,
+  "fp": 0.27375032713949227,
+  "fn": 0.4785832679054349
+ },
+ "ksmall_fixed/mubsub_024/fixed/seed=0/N=1000/test_id": {
+  "acc": 0.6637006019366658,
+  "fp": 0.22323998953153626,
+  "fn": 0.44935880659513217
+ },
+ "ksmall_fixed/mubsub_024/fixed/seed=0/N=10000/test_id": {
+  "acc": 0.6701997731832854,
+  "fp": 0.2168716740818285,
+  "fn": 0.4427287795516008
+ },
+ "ksmall_fixed/mubsub_024/fixed/seed=0/N=13333/test_id": {
+  "acc": 0.6706359591729913,
+  "fp": 0.21503969292506325,
+  "fn": 0.44368838872895405
+ },
+ "ksmall_fixed/mubsub_024/fixed/seed=0/B=40000/test_id": {
+  "acc": 0.6706359591729913,
+  "fp": 0.21503969292506325,
+  "fn": 0.44368838872895405
+ },
+ "ksmall_fixed/mubsub_024/fixed/seed=0/N=100/test_ood": {
+  "acc": 0.71956,
+  "fp": 0.21384,
+  "fn": 0.34704
+ },
+ "ksmall_fixed/mubsub_024/fixed/seed=0/N=1000/test_ood": {
+  "acc": 0.76752,
+  "fp": 0.16368,
+  "fn": 0.30128
+ },
+ "ksmall_fixed/mubsub_024/fixed/seed=0/N=10000/test_ood": {
+  "acc": 0.7728,
+  "fp": 0.16032,
+  "fn": 0.29408
+ },
+ "ksmall_fixed/mubsub_024/fixed/seed=0/N=13333/test_ood": {
+  "acc": 0.7738,
+  "fp": 0.15776,
+  "fn": 0.29464
+ },
+ "ksmall_fixed/mubsub_024/fixed/seed=0/B=40000/test_ood": {
+  "acc": 0.7738,
+  "fp": 0.15776,
+  "fn": 0.29464
+ },
+ "ksmall_fixed/mubsub_024/fixed/seed=0/N=100/test_hard": {
+  "acc": 0.59475,
+  "fp": 0.1655,
+  "fn": 0.645
+ },
+ "ksmall_fixed/mubsub_024/fixed/seed=0/N=1000/test_hard": {
+  "acc": 0.6142,
+  "fp": 0.1572,
+  "fn": 0.6144
+ },
+ "ksmall_fixed/mubsub_024/fixed/seed=0/N=10000/test_hard": {
+  "acc": 0.61275,
+  "fp": 0.1618,
+  "fn": 0.6127
+ },
+ "ksmall_fixed/mubsub_024/fixed/seed=0/N=13333/test_hard": {
+  "acc": 0.61355,
+  "fp": 0.1596,
+  "fn": 0.6133
+ },
+ "ksmall_fixed/mubsub_024/fixed/seed=0/B=40000/test_hard": {
+  "acc": 0.61355,
+  "fp": 0.1596,
+  "fn": 0.6133
+ },
+ "ksmall_fixed/mubsub_024/fixed/seed=0/val": 0.6576537287396423,
+ "ksmall_fixed/mubsub_024/fixed/seed=0/t_fit": 948.2941110134125,
+ "ksmall_fixed/mubsub_024/fixed/seed=0/epochs": 40,
+ "ksmall_fixed/mubsub_024/fixed/seed=0/moved": 0.0,
+ "ksmall_fixed/mubsub_024/fixed/seed=0/params": [
+  [
+   [
+    [
+     [
+      -2.2940961251458365,
+      1.5707963267948941,
+      -6.046651817172871e-15
+     ],
+     [
+      -3.108408865596491,
+      1.5707963267948957,
+      -3.1415926535897882
+     ]
+    ]
+   ],
+   [
+    [
+     [
+      -1.770987921165369,
+      -3.141592653590088,
+      -2.0630775958000767
+     ],
+     [
+      2.832496008884009,
+      1.2450268211276991e-12,
+      -0.010735905931287702
+     ]
+    ]
+   ]
+  ],
+  [
+   [
+    [
+     [
+      0.5395959227930422,
+      1.5707963268352312,
+      1.6841636833934857e-11
+     ],
+     [
+      -1.2379928808711667,
+      5.3934955847032416e-11,
+      -0.3328034459159112
+     ]
+    ],
+    [
+     [
+      -3.097878916094805,
+      1.5707963268384726,
+      -0.5395959228140675
+     ],
+     [
+      3.1191348140295094,
+      -7.1938915196713e-11,
+      0.7144637314136778
+     ]
+    ]
+   ]
+  ]
+ ],
+ "ksmall_fixed/mubsub_024/fixed/seed=0/done": true
+}

@@ -1,0 +1,6 @@
+data/*.npz
+logs/
+__pycache__/
+*.pyc
+.venv/
+results/learn_*_quick.json
