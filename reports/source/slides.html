@@ -186,15 +186,27 @@
 
 <!-- 8 -->
 <section class="slide">
-  <div class="kicker">Part II · inside the simulator</div>
-  <h1>A differentiable model of a noisy IBM device</h1>
-  <p class="take">Every step from angles to probabilities is smooth maths, so <b>gradients reach the angles</b> like any network layer.</p>
+  <div class="kicker">Part II · our simulator</div>
+  <h1>Our own simulator of a noisy IBM chip</h1>
+  <p class="take">Written in PyTorch, so the measurement angles can be <b>trained like network weights</b>.</p>
+  <div class="flow">
+    <div class="box o">angles θ<br><span class="small">how we measure</span></div><div class="arr">→</div>
+    <div class="box">circuit<br><span class="small">turns + CNOT</span></div><div class="arr">→</div>
+    <div class="box">gate errors<br><span class="small">small random scramble</span></div><div class="arr">→</div>
+    <div class="box">readout errors<br><span class="small">0 and 1 sometimes swapped</span></div><div class="arr">→</div>
+    <div class="box">4 outcome<br>probabilities</div>
+  </div>
   <div class="body">
-    <div class="col"><div class="card o"><h3>1 · Circuit (trained)</h3><p>U(θ) = (Rz·Ry·Rz)⊗(Rz·Ry·Rz) [· CNOT · second layer]</p><p>ρ → UρU†, then p = diag(UρU†): 4 outcome probabilities.</p></div>
-      <div class="card"><h3>2 · Gate noise (fixed, from calibration)</h3><p>Depolarising after each 1-qubit layer (prob. 3ε₁) and after the CNOT (4ε₂/3). Mixing with the identity is linear in ρ → differentiable.</p></div></div>
-    <div class="col"><div class="card"><h3>3 · Readout errors (fixed)</h3><p>Per-qubit confusion matrix [[1−e01, e10], [e01, 1−e10]] applied to p. Linear → differentiable.</p></div>
-      <div class="card"><h3>4 · Precision</h3><p>float64 everywhere: the label depends on an eigenvalue near 0; float32 turned exactly separable states “entangled” (0 → −10⁻⁸).</p></div>
-      <div class="card b"><h3>Checked against Qiskit Aer</h3><p>Outcome probabilities agree within 0.003–0.018 for the same noise model.</p></div></div>
+    <div class="col"><div class="card"><h3>What it simulates</h3><ul>
+      <li><b>Gate errors:</b> every gate slightly scrambles the state</li>
+      <li><b>Readout errors:</b> a 0 is sometimes read as 1, or the reverse</li>
+      <li><b>Limited copies:</b> only N measurements (next slide)</li>
+      <li>Error sizes come from <b>real IBM calibration data</b></li></ul></div></div>
+    <div class="col"><div class="card o"><h3>Why not Qiskit Aer?</h3><ul>
+      <li>Aer is IBM's detailed simulator, but <b>gradients cannot pass through it</b>, so the angles could not learn</li>
+      <li>Ours is smooth maths: gradients flow back to the angles</li>
+      <li>Runs on GPU, thousands of states at once</li></ul></div>
+      <div class="card b"><h3>Is it accurate?</h3><p>We checked it against Aer: outcome probabilities agree to within <b>0.003–0.018</b>.</p></div></div>
   </div>
   <div class="foot"><span>Learning the measurement for entanglement detection</span><span>9</span></div>
 </section>
@@ -203,21 +215,25 @@
 <section class="slide">
   <div class="kicker">Part II · the key trick</div>
   <h1>Why we add noise to the circuit output during training</h1>
-  <p class="take">Real data are <b>random integer counts</b>. Sampling integers has <b>no gradient</b>, so the angles could not learn.</p>
+  <p class="take">A real lab measures only <b>N copies</b>, so it sees noisy counts, not exact probabilities.</p>
+  <div class="flow">
+    <div class="box">exact probabilities p<br><span class="small">0.40 · 0.10 · 0.10 · 0.40</span></div><div class="arr">→</div>
+    <div class="box">lab measures N = 100 copies<br><span class="small">counts 43 · 8 · 11 · 38</span></div><div class="arr">→</div>
+    <div class="box">frequencies f<br><span class="small">0.43 · 0.08 · 0.11 · 0.38</span></div>
+  </div>
   <div class="body">
     <div class="col w55">
-      <p><b>Reparameterisation:</b> write the noisy frequencies as a smooth function of p plus independent noise ε:</p>
-      <div class="eq">f = p + ( √p ⊙ ε − p · Σₘ √pₘ εₘ ) / √N ,   ε ~ 𝒩(0, I)</div>
-      <ul>
-        <li>Same <b>mean and covariance</b> as Multinomial(N, p)/N; frequencies still sum to 1.</li>
-        <li>∂f/∂p exists → loss gradient flows f → p → circuit → θ.</li>
-        <li>It is not an error in the model: it teaches both θ and w what <b>finite data</b> look like.</li>
-      </ul>
+      <div class="card"><h3>The problem</h3><p>Drawing random whole-number counts is not smooth: <b>no gradient</b>, so the angles cannot learn.</p></div>
+      <div class="card o"><h3>The fix: add smooth noise instead</h3>
+        <div class="eq">f = p + (random noise) / √N</div>
+        <ul><li>Same average and same spread as real counts</li>
+        <li>Smooth in p, so gradients flow: loss → f → p → angles</li>
+        <li>More copies (bigger N) → less noise, as in a real lab</li></ul></div>
     </div>
     <div class="col">
-      <div class="card"><h3>Below 1,000 copies</h3><p>Gaussian is wrong (can go negative). Forward pass uses <b>true multinomial counts</b>, backward pass the Gaussian gradient (straight-through estimator).</p></div>
-      <div class="card b"><h3>At test time</h3><p>Always <b>true multinomial sampling</b>: numbers are what a lab would see.</p></div>
-      <div class="card"><h3>Random N per batch</h3><p>N log-uniform in 10 … 100,000; one network for every budget.</p></div>
+      <div class="card"><h3>Few copies (under 1,000)</h3><p>Use real random counts going forward; use the smooth version only for the gradient.</p></div>
+      <div class="card"><h3>Random N each batch</h3><p>From 10 to 100,000: one network works for every copy budget.</p></div>
+      <div class="card b"><h3>Testing</h3><p>Always real random counts, exactly what a lab would see.</p></div>
     </div>
   </div>
   <div class="foot"><span>Learning the measurement for entanglement detection</span><span>10</span></div>
@@ -244,22 +260,25 @@
 <!-- 11 -->
 <section class="slide">
   <div class="kicker">Part II · data</div>
-  <h1>States, labels and a library of real device noise</h1>
-  <p class="take">Built so the model cannot cheat, and is tested on <b>unseen generators</b> and <b>future devices</b>.</p>
+  <h1>The data: states, labels and real chip noise</h1>
+  <p class="take">Tested on <b>new kinds of states</b> and on <b>newer IBM chips</b> than it was trained on.</p>
   <div class="body">
-    <div class="col"><table>
-      <tr><th>Split</th><th>Generators</th><th>Size</th></tr>
-      <tr><td>train / val</td><td>4 random-state generators</td><td>174k / 18k</td></tr>
-      <tr><td>test_id</td><td>same 4, fresh</td><td>23k</td></tr>
-      <tr><td>test_ood</td><td>2 unseen generators</td><td>25k</td></tr>
-      <tr><td>test_hard</td><td>near the boundary (unseen)</td><td>20k</td></tr>
-    </table>
-    <ul style="margin-top:12px"><li>Classes 50/50 <b>and matched in 12 purity bins</b>: purity-only cheat gets 60% / 52%.</li><li>Exact PPT labels.</li></ul></div>
-    <div class="col"><div class="card o"><h3>Noise library</h3><ul>
-      <li><b>4,283 snapshots</b> (device, qubit pair) from <b>67 IBM devices</b> (Qiskit fake backends)</li>
-      <li>readout e01, e10 per qubit · 1-qubit error · 2-qubit gate error</li>
-      <li><b>Split by date:</b> train 2020–2025 · val 4 named 2025 devices · test 8 newest 2026 devices</li>
-      <li>“Train on the past, test on the future”: new hardware and drift</li></ul></div></div>
+    <div class="col"><div class="card"><h3>States and labels</h3><ul>
+      <li>Random 2-qubit states from 4 different <b>generators</b> (recipes for making states)</li>
+      <li>Label: entangled or not, from the exact <b>PPT test</b></li>
+      <li>Half entangled, half not, so the model cannot win by guessing</li></ul></div>
+      <table>
+        <tr><th>Test set</th><th>What it checks</th></tr>
+        <tr><td><b>Familiar</b></td><td>same generators, new states</td></tr>
+        <tr><td><b>New kinds</b></td><td>2 generators never seen in training</td></tr>
+        <tr><td><b>Hard</b></td><td>states very close to the entangled / not line</td></tr>
+      </table></div>
+    <div class="col"><div class="card o"><h3>Library of real chip noise</h3><ul>
+      <li><b>4,283 snapshots</b> of error rates from <b>67 IBM chips</b></li>
+      <li>Each snapshot: how often readout flips 0 ↔ 1, and how noisy the gates are</li>
+      <li>Training uses older chips (2020–2025)</li>
+      <li>Testing uses the <b>8 newest 2026 chips</b>, never seen in training</li>
+      <li>Like learning in one lab, then working on a new machine</li></ul></div></div>
   </div>
   <div class="foot"><span>Learning the measurement for entanglement detection</span><span>12</span></div>
 </section>
@@ -287,16 +306,16 @@
 
 <!-- 13 -->
 <section class="slide">
-  <div class="kicker">Results · noiseless steps</div>
-  <h1>Learning rediscovers designs we already know</h1>
-  <p class="take">Local directions tie Pauli subsets; CNOT settings help, but converge to the textbook MUB design.</p>
+  <div class="kicker">Results · without noise</div>
+  <h1>Learning finds designs we already know</h1>
+  <p class="take">Orange (learned) sits on blue (best fixed). The CNOT helps, but leads back to MUB.</p>
   <div class="body">
     <div class="col w55"><div class="imgbox"><img src="figs/fig_noiseless_k.png"></div></div>
     <div class="col"><ul>
-      <li>Learned <b>local</b> directions = best Pauli subset at every k (≤ 0.5 pt).</li>
-      <li><b>1 CNOT</b> per setting: k = 6 reaches 90.2%, equal to all 9 local settings.</li>
-      <li>But the learned 6 settings had <b>rediscovered MUB-5</b> (noise amplification 79 vs 76).</li>
-      <li>Started <b>at MUB-5</b>, learning finds nothing better: <b>96.7% vs 96.8%</b>.</li>
+      <li>Learned directions = best fixed Pauli settings, at every k.</li>
+      <li>Adding <b>1 CNOT</b> per setting helps a lot: 6 settings reach 90%, as good as all 9.</li>
+      <li>But those learned settings turned out to be the <b>textbook MUB design</b>.</li>
+      <li>Starting from MUB-5, learning cannot improve it: <b>96.7% vs 96.8%</b>.</li>
     </ul></div>
   </div>
   <div class="foot"><span>Learning the measurement for entanglement detection</span><span>14</span></div>
@@ -305,15 +324,15 @@
 <!-- 14 -->
 <section class="slide">
   <div class="kicker">Results · the classifier</div>
-  <h1>Network vs the exact test: an honest baseline matters</h1>
-  <p class="take">The MLP wins at low copies, but a <b>tuned cutoff</b> and simple features recover most of the gap.</p>
+  <h1>Our network vs the standard method</h1>
+  <p class="take">Standard method: rebuild the state from the counts, then apply the PPT test.</p>
   <div class="body">
-    <div class="col w55"><div class="imgbox"><img src="figs/fig_classifiers.png"></div></div>
+    <div class="col w55"><div class="imgbox"><img src="figs/s_classifiers.png"></div></div>
     <div class="col"><ul>
-      <li>Standard tomography + PPT (cutoff 0) is a <b>weak baseline</b>: noise pushes separable states below 0.</li>
-      <li>At N = 100: MLP 74.0% vs tomography 60.5% (test_id).</li>
-      <li>Hybrid MLP is best: 97.3% id, 92.9% hard at N = 10⁵.</li>
-      <li>…only <b>0.2–2 pt</b> above logistic regression on 4 eigenvalue features.</li>
+      <li><b>Few copies:</b> the network clearly wins (67% vs 52% at 100 copies).</li>
+      <li><b>Grey line:</b> noise fools the standard method; a better cutoff (dashed) helps a lot.</li>
+      <li><b>Best overall:</b> network + PPT-test numbers (orange), 93%.</li>
+      <li>A simple model on the same numbers (blue) is almost as good, so the deep network adds little.</li>
     </ul></div>
   </div>
   <div class="foot"><span>Learning the measurement for entanglement detection</span><span>15</span></div>
@@ -321,34 +340,33 @@
 
 <!-- 15 -->
 <section class="slide">
-  <div class="kicker">Results · main test under realistic noise</div>
-  <h1>k = 4, 40,000 copies, 2026 IBM devices</h1>
-  <p class="take">Learned − best fixed = <b>−0.12 pt, 95% CI [−0.23, −0.02]</b> → “no real difference”.</p>
-  <table>
-    <tr><th>Design</th><th>Runs</th><th>test_id</th><th>test_ood</th><th>test_hard</th></tr>
-    <tr><td><span class="pill b">fixed</span> MUB-4, keeps both gated settings (2 CNOT)</td><td>10</td><td>74.7 ± 0.1</td><td>85.3 ± 0.2</td><td>64.5 ± 0.4</td></tr>
-    <tr><td><span class="pill o">learned</span> started from it</td><td>10</td><td>74.6 ± 0.1</td><td>85.3 ± 0.3</td><td>64.8 ± 0.7</td></tr>
-    <tr><td><span class="pill b">fixed</span> MUB-4 dropping a gated setting (1 CNOT)</td><td>4</td><td>70.4</td><td>79.6</td><td>62.0</td></tr>
-    <tr><td><span class="pill n">fixed</span> random settings</td><td>2</td><td>69.3 ± 2.0</td><td>79.8</td><td>61.5</td></tr>
-    <tr><td><span class="pill o">learned</span> from random starts</td><td>4</td><td>74.0 ± 0.3</td><td>84.4</td><td>64.8</td></tr>
-    <tr class="hl"><td>difference, learned − best fixed [95% CI]</td><td></td><td>−0.12 [−0.23, −0.02]</td><td>+0.06 [−0.19, 0.31]</td><td>+0.29 [−0.29, 0.87]</td></tr>
-  </table>
-  <p style="margin-top:14px">Learning <b>is</b> a good optimiser (random 69.3% → 74.0%), but it stops at the MUB level. Which settings are kept matters (+4 pt); tuning their angles does not.</p>
+  <div class="kicker">Results · main test with realistic noise</div>
+  <h1>Learned settings = best fixed settings</h1>
+  <p class="take">4 settings, 40,000 copies, newest 2026 IBM chips, 10 runs each.</p>
+  <div class="body">
+    <div class="col w55"><div class="imgbox"><img src="figs/s_main_bars.png"></div></div>
+    <div class="col"><ul>
+      <li>Best fixed <b>74.7%</b>, learned <b>74.6%</b>: difference −0.12 points, so <b>no real difference</b>.</li>
+      <li>Same on new kinds of states (85.3 vs 85.3) and on hard states (64.5 vs 64.8).</li>
+      <li>Learning does work: from random settings it climbs <b>69.3% → 74.0%</b>…</li>
+      <li>…but it stops at the level of the textbook design.</li>
+    </ul></div>
+  </div>
   <div class="foot"><span>Learning the measurement for entanglement detection</span><span>16</span></div>
 </section>
 
 <!-- 16 -->
 <section class="slide">
-  <div class="kicker">Results · every other setting we tried</div>
-  <h1>Device-specific noise, fewer settings: same answer</h1>
-  <p class="take">Every confidence interval lies inside the ±0.5-point band.</p>
+  <div class="kicker">Results · every other test</div>
+  <h1>Fewer settings, specific chips: same answer</h1>
+  <p class="take">Each dot is learned minus best fixed; each bar is its 95% range over runs.</p>
   <div class="body">
-    <div class="col w55"><div class="imgbox"><img src="figs/fig_main_result.png"></div></div>
+    <div class="col" style="flex:1.7"><div class="imgbox"><img src="figs/s_all_tests.png"></div></div>
     <div class="col"><ul>
-      <li><b>One known device</b> (uneven readout 17% vs 1.3%; 5.9% gate error; typical): no gain.</li>
-      <li>Knowing the device gives +2 pt, but the <b>fixed</b> design gets it too: it comes from the classifier.</li>
-      <li><b>k = 3, k = 2</b> (no textbook answer): −0.17 and −0.03 pt.</li>
-      <li>Angles started at MUB move ~0.1–0.3 rad, accuracy unchanged: a flat optimum.</li>
+      <li>Every dot sits close to 0, and no bar is clearly above 0: <b>no real gain anywhere</b>.</li>
+      <li>The chip tests are less certain (wider bars), but none shows a clear gain.</li>
+      <li><b>2 or 3 settings</b> (no textbook answer exists): still no gain.</li>
+      <li><b>Tuned to one known chip:</b> no gain. Knowing the chip helps the fixed design just as much.</li>
     </ul></div>
   </div>
   <div class="foot"><span>Learning the measurement for entanglement detection</span><span>17</span></div>
@@ -357,20 +375,18 @@
 <!-- 17 -->
 <section class="slide">
   <div class="kicker">Error analysis</div>
-  <h1>Where and why the classifier fails</h1>
-  <p class="take">The limit is physics: weakly entangled states look separable after noise.</p>
+  <h1>Where the model makes mistakes</h1>
+  <p class="take">Weakly entangled states look separable once noise is added.</p>
   <div class="body">
-    <div class="col"><ul>
-      <li><b>False negatives dominate:</b> FN 0.34 vs FP 0.16 at k = 4, fixed and learned alike.</li>
-      <li><b>Near-boundary states:</b> test_hard only ~65% at k = 4; unseen generators are <i>easier</i> (85%), their states sit further from the boundary.</li>
-      <li><b>Noise cost:</b> best k = 4 design 79.4% noiseless → 74.4% with 2026 device noise.</li>
-    </ul></div>
-    <div class="col"><ul>
-      <li><b>Shot noise &gt; gate noise</b> at 10⁴ copies/setting: the 1-CNOT design stays 3.5 pt worse even at 5.9% gate error.</li>
-      <li><b>Seeds:</b> spread ≤ 0.2 pt from MUB starts, 1–3 pt from random starts; single runs mislead.</li>
-      <li><b>Artefacts caught:</b> a +1.7 pt “gain” came from unequal classifier training; an earlier one from 80 vs 40 epochs.</li>
-      <li><b>Part I:</b> recall at precision 1 hinges on one outlier among 75,000 states.</li>
-    </ul></div>
+    <div class="col"><div class="card o"><h3>What goes wrong</h3><ul>
+      <li><b>Misses &gt; false alarms:</b> 34% of entangled states missed vs 16% false alarms</li>
+      <li><b>Hard states</b> near the line: only ~65% correct</li>
+      <li><b>Chip noise costs ~5 points:</b> 79.4% without → 74.4% with</li>
+      <li><b>Too few copies hurts more</b> than gate errors</li></ul></div></div>
+    <div class="col"><div class="card"><h3>Lessons for honest results</h3><ul>
+      <li>Single runs mislead: random starts vary by 1–3 points, so we use 10 runs</li>
+      <li>Two early "gains" came from <b>unequal training</b>, not better settings</li>
+      <li>Part I: one score hinged on <b>one odd state</b> in 75,000</li></ul></div></div>
   </div>
   <div class="foot"><span>Learning the measurement for entanglement detection</span><span>18</span></div>
 </section>
