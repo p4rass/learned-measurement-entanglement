@@ -211,7 +211,7 @@ add("p", "**Step 6: device-specific training and fewer settings.** Training and 
     "typical) gives no gain either (all CIs include 0). Knowing the device helps by ~2 points (74.7 → 76.7%), but the fixed design gets the same gain, so it "
     "comes from the classifier, not the settings. At k = 3 and k = 2 (where no textbook answer exists) learned minus best fixed MUB subset is −0.17 [−0.37, 0.04] "
     "and −0.03 [−0.15, 0.08] ({fig:main}).")
-add("fig", dict(id="main", file="fig_main_result.png", caption="Learned minus best fixed design under realistic noise (test_id, 95% CI). Every experiment lies inside the ±0.5-point band.", width=4.8, iwidth=3.3))
+add("fig", dict(id="main", file="fig_main_result.png", caption="Learned minus best fixed design under realistic noise (test_id, 95% CI). Every difference is close to 0 and none is clearly above 0; the two device-specific tests are less certain (wider bars).", width=4.8, iwidth=3.3))
 add("h2", "Error analysis")
 add("bul", ["**False negatives dominate.** At k = 4 the false-negative rate (entangled called separable) is 0.34 against 0.16 false positives, for fixed and learned "
             "designs alike. Weakly entangled states produce counts that look separable after noise.",
