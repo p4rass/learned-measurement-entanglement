@@ -11,6 +11,13 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor, Emu
 import content as C
 
+def highlight_par(p, color="F47230", fill="FFF6F0"):
+    pPr = p._p.get_or_add_pPr(); bdr = OxmlElement("w:pBdr")
+    for side in ("top", "left", "bottom", "right"):
+        e = OxmlElement(f"w:{side}"); e.set(qn("w:val"), "single"); e.set(qn("w:sz"), "12"); e.set(qn("w:space"), "4"); e.set(qn("w:color"), color); bdr.append(e)
+    pPr.append(bdr); sh = OxmlElement("w:shd"); sh.set(qn("w:val"), "clear"); sh.set(qn("w:color"), "auto"); sh.set(qn("w:fill"), fill); pPr.append(sh)
+
+
 FIGS, TEMPLATE, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]); OUT.mkdir(exist_ok=True)
 TOK = re.compile(r"(\*\*.+?\*\*|\*.+?\*|`.+?`)")
 
@@ -184,6 +191,7 @@ class Detailed(Writer):
         self.fign += 1
         p = self.doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; keep_next(p)
         p.add_run().add_picture(str(FIGS / d["file"]), width=Inches(d["width"]))
+        if d.get("highlight"): highlight_par(p)
         self.caption_par(f"Fig. {self.fign}. ", d["caption"])
 
     def tab(self, d):
@@ -275,7 +283,8 @@ class IEEE(Writer):
     def fig(self, d):
         self.fign += 1
         p = self.doc.add_paragraph(style=self.st("Text")); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.first_line_indent = 0; keep_next(p)
-        p.add_run().add_picture(str(FIGS / d["file"]), width=Inches(d["iwidth"]))
+        p.add_run().add_picture(str(FIGS / d["file"]), width=Inches(d["iwidth"] - (0.15 if d.get("highlight") else 0)))
+        if d.get("highlight"): highlight_par(p)
         self.caption_par(f"Fig. {self.fign}.  ", d["caption"])
 
     def tab(self, d):

@@ -84,7 +84,8 @@ add("h1", "Proposed Technique and Algorithms")
 add("h2", "Part I: learned linear combinations and how to measure them")
 add("p", "The network of [1] (their Model 2) maps the 15 Pauli values x to m linear combinations z = Cx through a bias-free linear layer, followed by a "
     "deep classifier (m-1024-1024-512-256-128-1, LeakyReLU). Two details are necessary for z to stay a physical measurement: the bottleneck has no bias "
-    "(otherwise z is affine, not an expectation value), and its rows are renormalised after every optimiser step (O is defined only up to scale).")
+    "(otherwise z is affine, not an expectation value), and its rows are renormalised after every optimiser step (O is defined only up to scale). The full architecture is shown in {fig:bottleneck}.")
+add("fig", dict(id="bottleneck", file="fig_bottleneck.png", highlight=True, caption="**Architecture A (Part I): bottleneck network.** 15 Pauli values → m bias-free linear nodes (each node is the expectation value of one measurable observable O = Σ cᵢPᵢ) → deep classifier → probability of entangled. One loss trains the bottleneck weights c and the classifier together.", width=6.3, iwidth=3.45))
 add("p", "**Measuring an LC directly.** Linearity lets us combine the matrices first: Aⱼ = Σᵢ Cᵢⱼ Pᵢ is a 4×4 Hermitian matrix and zⱼ = Tr(ρAⱼ). "
     "Diagonalise Aⱼ = VDV†, rotate the qubits by U = V† and read out; the average of the outcome probabilities weighted by the eigenvalues in D equals Tr(ρAⱼ) exactly. "
     "Compiled for IBM hardware, each such setting needs 2 two-qubit (ECR) gates after choosing output phases freely [14]. Three direct settings replace the "
@@ -111,12 +112,11 @@ add("p", "**Shot noise and why we add noise to the circuit output.** Real data a
     "model; it teaches the classifier and the settings what finite data look like. Below 1,000 copies the Gaussian is poor (it can go negative), so there we "
     "use true multinomial counts in the forward pass and the Gaussian only for the gradient (straight-through estimator [15]). All tests use true multinomial sampling.")
 add("eq", "f = p + ( √p ⊙ ε − p · Σ_m √p_m ε_m ) / √N,   ε ~ 𝒩(0, I)   (training)      f = Multinomial(N, p) / N   (testing)")
-add("p", "**Classifier.** An MLP with 4 hidden layers of 512 SiLU units reads the 4k frequencies, scaled as (f − 0.25)·4, plus log₁₀N − 3, so one network "
+add("p", "**Architecture.** {fig:arch} shows one full training step. **Classifier.** An MLP with 4 hidden layers of 512 SiLU units reads the 4k frequencies, scaled as (f − 0.25)·4, plus log₁₀N − 3, so one network "
     "handles every copy budget. (An earlier √N input scaling made inputs huge at large N and stalled the MLP at ~78%; fixing it gave +12 points.) Optionally "
     "(*hybrid* network) it also receives the two smallest eigenvalues of the partial transpose of a ridge least-squares state estimate, raw and as "
     "asinh(e·√N), a signal-to-noise form. The estimate is rebuilt from the current θ at every step, so gradients reach θ through it too.")
-add("fig", dict(id="arch", file="fig_architecture.png", caption="One training step. Only the settings θ (orange) and the classifier weights w (green) are trained. "
-                "Each batch uses a random device snapshot and a random copy budget; the gradient flows back through the simulator to θ.", width=6.5, iwidth=3.4))
+add("fig", dict(id="arch", file="fig_arch_full_main.png", highlight=True, caption="**Architecture B (Part II): one training step of the learned measurement.** (1) trainable settings θ, (2–4) simulated noisy device: circuit with gate errors, readout errors, shot sampling, (5) optional state-estimate features, (6) trainable classifier w, (7) loss. Only θ (orange) and w (green) are trained; each batch uses a random device snapshot and copy budget, and the error signal flows back through the simulator to θ.", width=5.6, iwidth=3.45))
 add("p", "**Training schedule.** Joint training of a handful of angles and ~800,000 weights is unstable if done naively: the angles chase a half-trained "
     "network. We use (1) 5 warm-up epochs that train only the classifier, (2) joint training in which θ is updated every 4 steps with its own Adam optimiser "
     "(learning rate 10⁻³) while w uses AdamW with a one-cycle schedule, (3) starting points at MUB subsets as well as random angles, and (4) a final stage that "
