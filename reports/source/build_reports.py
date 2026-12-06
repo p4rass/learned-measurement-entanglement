@@ -135,7 +135,7 @@ class Detailed(Writer):
         runs(p, "From learned linear combinations to trainable measurement settings under realistic quantum-device noise", size=14, color="444444", base_italic=True)
         for _ in range(3): d.add_paragraph()
         for line, sz, b in (("Final Project Report", 14, True), (C.COURSE, 12, False), ("", 11, False), (C.AUTHOR, 13, True),
-                            ("M.Sc. (Hons.) Mathematics + B.E. Mathematics and Computing", 11, False), ("Supervisor: ______________________", 11, False),
+                            ("M.Sc. (Hons.) Mathematics + B.E. Mathematics and Computing", 11, False), ("Supervisors: Prof. Ashutosh Bhatia and Prof. Yashvardhan Sharma", 11, False),
                             ("", 11, False), ("Department of Computer Science and Information Systems", 11, False),
                             ("Birla Institute of Technology and Science, Pilani, Pilani Campus", 11, False), ("December 2026", 11, False),
                             ("", 11, False), ("Code and results: " + C.REPO, 10, False)):
